@@ -1,16 +1,9 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
 using System.Net.WebSockets;
 using System.Reflection;
 using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
+using System.Text.Json;
 using Driver.Gaxon.LanATA.Model;
-using Newtonsoft.Json;
-
 namespace Driver.Gaxon.LanATA;
 
 public class AtaContext
@@ -218,7 +211,7 @@ public class AtaContext
 
 	public async Task SendCmd(AtaCmdRequest request)
 	{
-		await SendCmd(JsonConvert.SerializeObject((object)request)).ConfigureAwait(continueOnCapturedContext: false);
+		await SendCmd(JsonSerializer.Serialize(request)).ConfigureAwait(continueOnCapturedContext: false);
 	}
 
 	public async Task SendCmd(string request)
@@ -243,7 +236,7 @@ public class AtaContext
 			}
 			if (!(cmd != message.msg))
 			{
-				response = JsonConvert.DeserializeObject<TCmdResponse>(e.RawData);
+				response = JsonSerializer.Deserialize<TCmdResponse>(e.RawData);
 			}
 		};
 		MessageReceived += handler;

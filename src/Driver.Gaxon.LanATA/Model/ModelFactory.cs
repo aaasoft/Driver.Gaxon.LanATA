@@ -1,7 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.Reflection;
-using Newtonsoft.Json;
+using System.Text.Json;
 
 namespace Driver.Gaxon.LanATA.Model;
 
@@ -24,12 +22,12 @@ public class ModelFactory
 
 	public AtaMessage Parse(string line)
 	{
-		AtaEvent ataEvent = JsonConvert.DeserializeObject<AtaEvent>(line);
+		AtaEvent ataEvent = JsonSerializer.Deserialize<AtaEvent>(line);
 		if (!typeDict.ContainsKey(ataEvent.msg))
 		{
-			return JsonConvert.DeserializeObject<EvtUnknown>(line);
+			return JsonSerializer.Deserialize<EvtUnknown>(line);
 		}
 		Type type = typeDict[ataEvent.msg];
-		return (AtaMessage)JsonConvert.DeserializeObject(line, type);
+		return (AtaMessage)JsonSerializer.Deserialize(line, type);
 	}
 }
